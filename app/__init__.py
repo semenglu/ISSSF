@@ -1,0 +1,1 @@
+"""ISSSF educational implementation."""

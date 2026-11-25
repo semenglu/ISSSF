@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: isssf
+      POSTGRES_USER: isssf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-isssf_local}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

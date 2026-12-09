@@ -48,8 +48,24 @@ class SearchService:
         return {'entity':kind,'id':obj.id,'version':obj.version,'title':title,'excerpt':excerpt,
                 'source_id':source.id,'source_title':source.title,'url':source.url,'score':float(score)}
 
+    def options(self,category,after_id=0,limit=50):
+        if category not in ('study_groups','teachers','rooms','departments'):
+            raise HTTPException(422,'Категория не поддерживает выбор фильтра')
+        if after_id<0 or not 1<=limit<=100:raise HTTPException(422,'Недопустимые параметры страницы')
+        model=RESOURCE_MODELS[category]
+        stmt=select(model).where(model.published.is_(True),model.id>after_id).order_by(model.id)
+        items=[]
+        for obj in self.db.scalars(stmt):
+            if self.accessible(category,obj):items.append(self.evidence(category,obj))
+            if len(items)>limit:break
+        return {'items':items[:limit],'next_cursor':items[limit-1]['id'] if len(items)>limit else None}
+
     def run(self,q='',category=None,group_id=None,on_date=None,teacher_id=None,room_id=None,department_id=None,limit=20):
         if not 1<=limit<=100:raise HTTPException(422,'Недопустимый размер выдачи')
+        tokens=terms(q)
+        if any(v is not None and v<1 for v in (group_id,teacher_id,room_id,department_id)):
+            raise HTTPException(422,'Идентификаторы фильтров должны быть положительными')
+        if q.strip() and not tokens:return []
         if category=='schedule_entries':
             if not group_id or not on_date:raise HTTPException(422,'Для расписания укажите группу и дату')
             if not isinstance(on_date,date):on_date=date.fromisoformat(on_date)
@@ -59,12 +75,13 @@ class SearchService:
                                             ScheduleEntry.starts_at>=begin,ScheduleEntry.starts_at<end)
             for field,value in [('teacher_id',teacher_id),('room_id',room_id)]:
                 if value is not None:stmt=stmt.where(getattr(ScheduleEntry,field)==value)
-            return [self.evidence(category,o) for o in self.db.scalars(stmt.order_by(ScheduleEntry.starts_at)).all()
-                    if self.accessible(category,o)][:limit]
+            items=[self.evidence(category,o) for o in self.db.scalars(stmt.order_by(ScheduleEntry.starts_at,ScheduleEntry.id))
+                   if self.accessible(category,o)]
+            if tokens:items=[e for e in items if any(t in (e['title']+' '+e['excerpt']).casefold() for t in tokens)]
+            return items[:limit]
         kinds=[category] if category else ['materials','teachers','departments','rooms','study_groups','subjects']
         if any(k not in RESOURCE_MODELS for k in kinds):raise HTTPException(422,'Неизвестная категория')
-        result=[];tokens=terms(q)
-        if q.strip() and not tokens:return []
+        result=[]
         for kind in kinds:
             model=RESOURCE_MODELS[kind]
             if kind=='materials' and tokens and self.db.bind.dialect.name=='postgresql':

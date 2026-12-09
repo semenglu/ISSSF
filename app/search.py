@@ -12,6 +12,7 @@ STOP={'как','какой','какая','какие','где','когда','ч�
 
 
 def terms(q):
+    if len(q)>2000:raise HTTPException(422,'Запрос должен содержать не более 2000 символов')
     return [t for t in re.findall(r'[а-яёa-z0-9]+',q.lower()) if len(t)>2 and t not in STOP]
 
 

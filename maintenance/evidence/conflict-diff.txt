@@ -1,0 +1,18 @@
+diff --cc app/search.py
+index 7228ebc,a9ae54e..0000000
+--- a/app/search.py
++++ b/app/search.py
+@@@ -12,8 -13,8 +13,13 @@@ STOP={'как','какой','какая
+  
+  
+  def terms(q):
+++<<<<<<< HEAD
+ +    if len(q)>2000:raise HTTPException(422,'Запрос должен содержать не более 2000 символов')
+ +    return [t for t in re.findall(r'[а-яёa-z0-9]+',q.lower()) if len(t)>2 and t not in STOP]
+++=======
++     normalized=unicodedata.normalize('NFKC',q).casefold()
++     return list(dict.fromkeys(t for t in re.findall(r'[а-яёa-z0-9]+',normalized) if len(t)>=2 and t not in STOP))
+++>>>>>>> V1.0
+  
+  
+  class SearchService:

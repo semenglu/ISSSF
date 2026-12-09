@@ -1,0 +1,3 @@
+Auto-merging app/search.py
+CONFLICT (content): Merge conflict in app/search.py
+Automatic merge failed; fix conflicts and then commit the result.

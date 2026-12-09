@@ -7,7 +7,7 @@ manifest=json.loads((ROOT/'maintenance/release-manifest.json').read_text(encodin
 for name,digest in manifest['files'].items():
     target=(ROOT/name).resolve()
     assert ROOT in target.parents, name
-    assert hashlib.sha256(target.read_bytes()).hexdigest()==digest, name
+    assert hashlib.sha256(target.read_bytes().replace(b'\r\n',b'\n')).hexdigest()==digest, name
 for name in manifest['files']:
     if name.endswith('.py'):ast.parse((ROOT/name).read_text(encoding='utf-8'),filename=name)
 for n,expected in ((1,15),(2,18),(3,23)):

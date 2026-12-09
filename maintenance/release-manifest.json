@@ -1,6 +1,6 @@
 {
   "iteration": "V3.0",
-  "tag": "lr6-v3.0",
+  "tag": "lr6-v3.0.1",
   "api_version": "0.3.0",
   "baseline": "9990b4c48b6d24c64143a88aab12a7864d99dff2",
   "files": {
@@ -12,14 +12,14 @@
     "app/agent.py": "9d565a5c17ea72186aa1768f21050739249438ec4782e0dcb573f89e7e9bb39d",
     "app/cli.py": "2285e674148f6fcf8a8bf329dc76114dcf27e79290bf9ec2224444b03fac5f72",
     "app/db.py": "c0bee9adcb2b3686d8365b45a8dcffa15b25917f46ced7429c5195f356f1ccc1",
-    "app/index.html": "873f9f6b91649f0e79cb1bf065dacc1a005506ca15c532e450250809dc272d54",
+    "app/index.html": "4f27e4b0576a949bdba1d131b77668f90e74be7e6581bf9dd3e99f17190a525b",
     "app/main.py": "9210106ff50ddaefb07fa82f728b13f54d09535799ee7256be0a0e6883f8c7ba",
     "app/models.py": "df72d2372d00a8c23904d5824e682ce62ea52c406fbb925f72df60bb149a1037",
     "app/resources.py": "a7eff715850acc238eec26c2fedc243ba34ce390eec45a2a8134409ca0c8135f",
     "app/search.py": "4ff312383ea368560eda0725dfbcacbadead2eaac378d401ebaa4552e1bb1571",
     "app/security.py": "96464ff2adfc53bcc871717a9aa4f7ec24d77f03c68a10dcdb86baa5946a12e0",
     "compose.yaml": "e0969806d9526eb410804005cbffde4e25a5d160df43fe03545b9cc00aaf4853",
-    "maintenance/CONFIGURATION.md": "6eb7511e5205518f47ff275aa601daf44f4436f22fabd8e28c43bf290c8411e1",
+    "maintenance/CONFIGURATION.md": "b163b3dff4a8b84815a5df18956b0911cfb0dba12e39adaa68a84a9f99237746",
     "maintenance/PLAN.md": "48b2eb5f795c14bef9824952909661a25ddb0a4c4b4aa7755fdbc382b2e0e2e5",
     "maintenance/USER_GUIDE.md": "bcc1f18b070bb66c13f8b44d0b866d19844993f2dc6fcd8b6226ffcaa271e69d",
     "maintenance/evidence/conflict-console.txt": "e21a98db9bd9d63625a448b8698777901d8f12e643c743279f156d8a32407091",
@@ -33,10 +33,11 @@
     "migrations/versions/0001_initial.py": "9a7c03ebd0e5bbfb3e9075d4aed2d8b198f725da600ec35eb4b9c05bf1649cee",
     "requirements-dev.txt": "11b0006f4e3d389726c8528c5b6797083f14aeaf1ea854cb961f975ad0ae3b39",
     "requirements.txt": "dd4a4af838a06db1309aa61b0adceab7f79de4ffb854726afecc871b9df47bdc",
-    "scripts/check_release.py": "2a03b1c6997b99c6b2fc79127673458ab683c85b600af018948292582fffd644",
+    "scripts/check_release.py": "8cb2a93f7b548d783360789b186a4e4faca4c63f243dccb3d713f84eaa100b81",
     "sql/queries.sql": "659216bd25d657b2d247dafb5585a347f5ae0b31468e1dc378889537dc38f8e6",
-    "sql/schema.sql": "2f4ccc93d206d1233daf7b7c5b96c889044e04f1450e0a10367215d4905db3ec",
+    "sql/schema.sql": "af828dba125bb972065c91b7f220fa92d31ebe26c7343ed9562cb32f5dbebd9c",
     "tests/test_maintenance.py": "76e48dd50d78c41a7c0ef0851969ed7dda0b6a067bca7470a16a73c911a2fca4",
     "tests/test_system.py": "0c1116d1c464a7a041e6a212a607d81b638d1c3c0a3c6adfe843bcdb6d0f2af1"
-  }
+  },
+  "hash_policy": "SHA-256 of controlled UTF-8 text files with CRLF normalized to LF"
 }

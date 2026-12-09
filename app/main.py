@@ -1,7 +1,7 @@
 from pathlib import Path
 import logging
 from datetime import date
-from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi import FastAPI, Depends, HTTPException, Request, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
@@ -41,7 +41,7 @@ class UserIn(BaseModel):
 
 
 def create_app(engine=None):
-    app=FastAPI(title='ISSSF',description='Информационная система сопровождения студентов ФКТиПМ КубГУ',version='0.1.0')
+    app=FastAPI(title='ISSSF',description='Информационная система сопровождения студентов ФКТиПМ КубГУ',version='0.2.0')
     app.state.engine=engine or build_engine()
     factory=session_factory(app.state.engine)
     bearer=HTTPBearer()
@@ -90,6 +90,11 @@ def create_app(engine=None):
                        'foreign':next(iter(c.foreign_keys)).column.table.name if c.foreign_keys else None}
                       for c in model.__table__.columns if c.name not in ('id','version','updated_at')]
                 for kind,model in RESOURCE_MODELS.items()}
+
+    @app.get('/api/options/{category}')
+    def options(category:str,after_id:int=Query(default=0,ge=0),limit:int=Query(default=50,ge=1,le=100),
+                db=Depends(db_session),u=Depends(user)):
+        return SearchService(db,u).options(category,after_id,limit)
 
     @app.get('/api/search')
     def search(q:str='',category:str|None=None,group_id:int|None=None,on_date:date|None=None,

@@ -12,6 +12,9 @@ MSK=ZoneInfo('Europe/Moscow')
 STOP={'как','какой','какая','какие','где','когда','что','это','есть','про','мне','покажи','расскажи','пожалуйста','для','или','при','его','она','они','чем','чтобы','найди'}
 
 
+DEPENDENCIES={'teachers':(('departments','department_id'),),
+              'schedule_entries':(('study_groups','group_id'),('subjects','subject_id'),('teachers','teacher_id'),('rooms','room_id'))}
+
 def terms(q):
     if len(q)>2000:raise HTTPException(422,'Запрос должен содержать не более 2000 символов')
     normalized=unicodedata.normalize('NFKC',q).casefold()
@@ -27,9 +30,17 @@ class SearchService:
         source=self.db.get(Source,obj.source_id)
         if not source or not source.published:return False
         if kind=='materials' and obj.visibility=='staff' and role_code(self.db,self.user)=='student':return False
-        dependencies={'teachers':(('departments','department_id'),),
-                      'schedule_entries':(('study_groups','group_id'),('subjects','subject_id'),('teachers','teacher_id'),('rooms','room_id'))}
-        return all(self.accessible(k,self.db.get(RESOURCE_MODELS[k],getattr(obj,f))) for k,f in dependencies.get(kind,()))
+        return all(self.accessible(k,self.db.get(RESOURCE_MODELS[k],getattr(obj,f))) for k,f in DEPENDENCIES.get(kind,()))
+
+    def context_versions(self,kind,obj):
+        # Snapshot every source and related record used to build the evidence.
+        versions={(kind,obj.id,obj.version)}
+        links=[] if kind=='sources' else [('sources',obj.source_id)]
+        links.extend((k,getattr(obj,f)) for k,f in DEPENDENCIES.get(kind,()))
+        for related_kind,related_id in links:
+            related=self.db.get(RESOURCE_MODELS[related_kind],related_id)
+            versions.update(map(tuple,self.context_versions(related_kind,related)))
+        return [list(v) for v in sorted(versions)]
 
     def evidence(self,kind,obj,score=1):
         source=obj if kind=='sources' else self.db.get(Source,obj.source_id)
@@ -46,7 +57,8 @@ class SearchService:
             if kind=='teachers':excerpt=f'{title}; {obj.position or "должность не указана"}; {self.db.get(Department,obj.department_id).name}'
             else:excerpt=title
         return {'entity':kind,'id':obj.id,'version':obj.version,'title':title,'excerpt':excerpt,
-                'source_id':source.id,'source_title':source.title,'url':source.url,'score':float(score)}
+                'source_id':source.id,'source_title':source.title,'url':source.url,'score':float(score),
+                'context_versions':self.context_versions(kind,obj)}
 
     def options(self,category,after_id=0,limit=50):
         if category not in ('study_groups','teachers','rooms','departments'):

@@ -54,3 +54,50 @@ def test_department_filter_and_filter_controls(system):
     assert c.get('/api/search?category=teachers&department_id=999',headers=t['student']).json()==[]
     html=c.get('/').text
     assert all(f'id="{name}"' in html for name in ('teacherFilter','roomFilter','departmentFilter'))
+
+
+@pytest.mark.parametrize('kind,question', [('material','история'),('source','история'),('department','преподаватель')])
+def test_agent_rejects_changed_context(system,kind,question):
+    from app.models import Material,Source,Department,User,AgentCitation
+    from app.agent import AgentService
+    from sqlalchemy import select,func
+    c,f,t=system
+    class Change:
+        def select(self,q,e):
+            assert e
+            with f() as db:
+                obj=db.get({'material':Material,'source':Source,'department':Department}[kind],1)
+                obj.version+=1
+                if kind=='source':obj.url='https://example.org/revised-source'
+                elif kind=='material':obj.body='Полностью изменённый текст'
+                else:obj.name='Изменённая учебная кафедра'
+                db.commit()
+            return e
+    with f() as db:
+        result=AgentService(db,db.get(User,1),Change()).ask(question)
+        assert result['status']=='insufficient' and result['citations']==[]
+        assert db.scalar(select(func.count()).select_from(AgentCitation))==0
+
+
+def test_agent_rechecks_block_during_model_call(system):
+    from app.models import User,AgentRequest
+    from app.agent import AgentService
+    from sqlalchemy import select,func
+    c,f,t=system
+    class Block:
+        def select(self,q,e):
+            with f() as db:db.get(User,1).blocked=True;db.commit()
+            return e
+    with f() as db:
+        with pytest.raises(HTTPException) as exc:AgentService(db,db.get(User,1),Block()).ask('история')
+        assert exc.value.status_code==401
+        assert db.scalar(select(func.count()).select_from(AgentRequest))==0
+
+
+def test_schedule_evidence_covers_related_versions(system):
+    from app.models import User
+    from app.search import SearchService
+    c,f,t=system
+    with f() as db:
+        result=SearchService(db,db.get(User,1)).run(category='schedule_entries',group_id=1,on_date='2026-11-25')[0]
+        assert {v[0] for v in result['context_versions']}=={'schedule_entries','sources','study_groups','subjects','teachers','rooms','departments'}

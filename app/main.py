@@ -41,7 +41,7 @@ class UserIn(BaseModel):
 
 
 def create_app(engine=None):
-    app=FastAPI(title='ISSSF',description='Информационная система сопровождения студентов ФКТиПМ КубГУ',version='0.2.0')
+    app=FastAPI(title='ISSSF',description='Информационная система сопровождения студентов ФКТиПМ КубГУ',version='0.3.0')
     app.state.engine=engine or build_engine()
     factory=session_factory(app.state.engine)
     bearer=HTTPBearer()

@@ -1,6 +1,7 @@
 import json, os, re
 from datetime import date
 import httpx
+from fastapi import HTTPException
 from sqlalchemy import select
 from .models import AgentRequest, AgentCitation, StudyGroup, ScheduleEntry
 from .search import SearchService, terms
@@ -64,11 +65,12 @@ class AgentService:
                         if not schedule:evidence=self.adapter.select(question,evidence)
                         # Recheck live publication, visibility and versions after an optional network call.
                         self.db.expire_all()
+                        if self.user.blocked:raise HTTPException(401,'Учётная запись заблокирована во время обработки запроса')
                         fresh=[]
                         for e in evidence:
                             from .models import RESOURCE_MODELS
                             obj=self.db.get(RESOURCE_MODELS[e['entity']],e['id'])
-                            if search.accessible(e['entity'],obj) and obj.version==e['version']:
+                            if search.accessible(e['entity'],obj) and search.context_versions(e['entity'],obj)==e['context_versions']:
                                 fresh.append(search.evidence(e['entity'],obj,e['score']))
                         evidence=fresh
                         if not evidence:

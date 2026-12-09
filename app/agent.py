@@ -3,7 +3,7 @@ from datetime import date
 import httpx
 from sqlalchemy import select
 from .models import AgentRequest, AgentCitation, StudyGroup, ScheduleEntry
-from .search import SearchService
+from .search import SearchService, terms
 
 
 class LLMAdapter:
@@ -44,6 +44,8 @@ class AgentService:
             if not group_id or not on_date:
                 status='clarify';answer='Уточните учебную группу и дату занятия в формате ГГГГ-ММ-ДД.'
             else:evidence=search.run(category='schedule_entries',group_id=group_id,on_date=on_date,limit=100)
+        elif not terms(question):
+            status='clarify';answer='Уточните тему вопроса: укажите преподавателя, кафедру или ключевые слова материала.'
         else:evidence=search.run(q=question,limit=5)
         if status=='answered':
             if not evidence:

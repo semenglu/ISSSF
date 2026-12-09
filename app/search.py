@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 from sqlalchemy import select, text
@@ -12,7 +13,8 @@ STOP={'как','какой','какая','какие','где','когда','ч�
 
 
 def terms(q):
-    return [t for t in re.findall(r'[а-яёa-z0-9]+',q.lower()) if len(t)>2 and t not in STOP]
+    normalized=unicodedata.normalize('NFKC',q).casefold()
+    return list(dict.fromkeys(t for t in re.findall(r'[а-яёa-z0-9]+',normalized) if len(t)>=2 and t not in STOP))
 
 
 class SearchService:
@@ -61,6 +63,7 @@ class SearchService:
         kinds=[category] if category else ['materials','teachers','departments','rooms','study_groups','subjects']
         if any(k not in RESOURCE_MODELS for k in kinds):raise HTTPException(422,'Неизвестная категория')
         result=[];tokens=terms(q)
+        if q.strip() and not tokens:return []
         for kind in kinds:
             model=RESOURCE_MODELS[kind]
             if kind=='materials' and tokens and self.db.bind.dialect.name=='postgresql':
